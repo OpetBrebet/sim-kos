@@ -11,10 +11,12 @@ if ($id === '') {
 }
 
 $stmt = $pdo->prepare('
-    SELECT lk.*, p.nama_lengkap AS pelapor, f.nama_fasilitas
+    SELECT lk.*, p.nama_lengkap AS pelapor, f.nama_fasilitas, dfk.kondisi AS kondisi_fasilitas
     FROM laporan_kerusakan lk
     JOIN penyewa p ON lk.id_penyewa = p.id_penyewa
     JOIN fasilitas f ON lk.id_fasilitas = f.id_fasilitas
+    JOIN detail_fasilitas_kamar dfk
+      ON lk.nomor_kamar = dfk.nomor_kamar AND lk.id_fasilitas = dfk.id_fasilitas
     WHERE lk.id_laporan = :id
 ');
 $stmt->execute([':id' => $id]);
@@ -25,6 +27,7 @@ if (!$laporan) {
     redirect_to('index.php');
 }
 
+$allowedKondisi = ['Baik', 'Rusak Ringan', 'Rusak Berat'];
 $error = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -36,15 +39,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($action === 'update_laporan') {
                 $desc = trim((string) ($_POST['deskripsi_kerusakan'] ?? ''));
                 $status = trim((string) ($_POST['status_laporan'] ?? ''));
+                $kondisi = trim((string) ($_POST['kondisi_fasilitas'] ?? ''));
                 if ($desc === '') {
                     $error = 'Deskripsi kerusakan wajib diisi.';
+                } elseif (!in_array($kondisi, $allowedKondisi, true)) {
+                    $error = 'Kondisi fasilitas tidak valid.';
                 } else {
+                    $pdo->beginTransaction();
                     $upd = $pdo->prepare('
                         UPDATE laporan_kerusakan
                         SET deskripsi_kerusakan = :desc, status_laporan = :status
                         WHERE id_laporan = :id
                     ');
                     $upd->execute([':desc' => $desc, ':status' => $status, ':id' => $id]);
+
+                    $updKondisi = $pdo->prepare('
+                        UPDATE detail_fasilitas_kamar
+                        SET kondisi = :kondisi
+                        WHERE nomor_kamar = :kamar AND id_fasilitas = :fas
+                    ');
+                    $updKondisi->execute([
+                        ':kondisi' => $kondisi,
+                        ':kamar' => trim($laporan['nomor_kamar']),
+                        ':fas' => trim($laporan['id_fasilitas']),
+                    ]);
+                    $pdo->commit();
                     flash_set('success', 'Laporan kerusakan ' . $id . ' berhasil diperbarui.');
                     redirect_to('edit.php?id=' . urlencode($id));
                 }
@@ -111,6 +130,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 redirect_to('edit.php?id=' . urlencode($id));
             }
         } catch (PDOException $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
             $error = pg_friendly_error($e);
         }
     }
@@ -137,9 +159,6 @@ require __DIR__ . '/../layout/header.php';
 <div class="page-head">
   <div>
     <h1 class="page-title">Laporan Kerusakan <?= h($id) ?></h1>
-    <p class="page-desc">
-      Kamar <strong><?= h(trim($laporan['nomor_kamar'])) ?></strong> | Fasilitas <strong><?= h($laporan['nama_fasilitas']) ?></strong> | Pelapor: <?= h($laporan['pelapor']) ?> (<?= tgl_id($laporan['tgl_lapor']) ?>).
-    </p>
   </div>
   <div class="head-actions">
     <a class="btn btn-secondary" href="vendor.php">Master Vendor</a>
@@ -154,7 +173,7 @@ require __DIR__ . '/../layout/header.php';
 <div class="two-col">
   <section class="panel">
     <div class="panel-head">
-      <h2 class="panel-title">Perbarui Status &amp; Deskripsi Laporan</h2>
+      <h2 class="panel-title">Detail &amp; Status Laporan</h2>
     </div>
     <div class="panel-body">
       <form method="post" action="edit.php?id=<?= urlencode($id) ?>">
@@ -164,6 +183,22 @@ require __DIR__ . '/../layout/header.php';
 
         <div class="form-grid">
           <div class="field">
+            <label for="kamar_ro">Kamar</label>
+            <input id="kamar_ro" type="text" value="<?= h(trim($laporan['nomor_kamar'])) ?>" readonly>
+          </div>
+          <div class="field">
+            <label for="fasilitas_ro">Fasilitas</label>
+            <input id="fasilitas_ro" type="text" value="<?= h($laporan['nama_fasilitas']) ?>" readonly>
+          </div>
+          <div class="field">
+            <label for="pelapor_ro">Pelapor</label>
+            <input id="pelapor_ro" type="text" value="<?= h($laporan['pelapor']) ?>" readonly>
+          </div>
+          <div class="field">
+            <label for="tgl_lapor_ro">Tanggal Lapor</label>
+            <input id="tgl_lapor_ro" type="text" value="<?= tgl_id($laporan['tgl_lapor']) ?>" readonly>
+          </div>
+          <div class="field">
             <label for="status_laporan">Status Laporan <span class="req">*</span></label>
             <select id="status_laporan" name="status_laporan" required>
               <?php foreach (['Dilaporkan', 'Diproses', 'Selesai'] as $st): ?>
@@ -172,6 +207,14 @@ require __DIR__ . '/../layout/header.php';
             </select>
           </div>
           <div class="field">
+            <label for="kondisi_fasilitas">Kondisi Fasilitas <span class="req">*</span></label>
+            <select id="kondisi_fasilitas" name="kondisi_fasilitas" required>
+              <?php foreach ($allowedKondisi as $kd): ?>
+                <option value="<?= h($kd) ?>"<?= $laporan['kondisi_fasilitas'] === $kd ? ' selected' : '' ?>><?= h($kd) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+          <div class="field field-full">
             <label for="prev_ro">Laporan Sebelumnya</label>
             <input id="prev_ro" type="text" value="<?= $laporan['id_laporan_sebelumnya'] ? h(trim($laporan['id_laporan_sebelumnya'])) : 'Tidak ada' ?>" readonly>
           </div>

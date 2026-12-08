@@ -60,7 +60,6 @@ require __DIR__ . '/../layout/header.php';
       </a>
     <?php endforeach; ?>
   </div>
-  <span class="muted">Menampilkan <?= count($list) ?> baris laporan/penugasan</span>
 </div>
 
 <section class="panel">

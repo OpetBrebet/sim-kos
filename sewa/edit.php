@@ -107,7 +107,6 @@ require __DIR__ . '/../layout/header.php';
 <div class="page-head">
   <div>
     <h1 class="page-title">Edit Kontrak Sewa <?= h($id) ?></h1>
-    <p class="page-desc">Ubah periode, harga, deposit, atau status kontrak sewa.</p>
   </div>
   <div class="head-actions">
     <a class="btn btn-secondary" href="index.php">Kembali ke Daftar Kontrak</a>

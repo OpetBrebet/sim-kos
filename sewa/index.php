@@ -61,7 +61,6 @@ require __DIR__ . '/../layout/header.php';
       </a>
     <?php endforeach; ?>
   </div>
-  <span class="muted">Menampilkan <?= count($sewaList) ?> kontrak</span>
 </div>
 
 <section class="panel">

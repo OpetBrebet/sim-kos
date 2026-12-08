@@ -4,7 +4,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/config/db.php';
 $pdo = get_db();
 
-// Ringkasan operasional langsung dari basis data PostgreSQL
 $kamarStats = $pdo->query("
     SELECT
         COUNT(*) AS total,
@@ -31,7 +30,6 @@ $pendapatanTotal = (float) $pdo->query("
     WHERE status_verifikasi = 'Terverifikasi'
 ")->fetchColumn();
 
-// Tagihan yang perlu tindak lanjut (Belum Dibayar / Sebagian)
 $tagihanPrioritas = $pdo->query("
     SELECT
         t.id_sewa,
@@ -52,7 +50,6 @@ $tagihanPrioritas = $pdo->query("
     ORDER BY t.tgl_jatuh_tempo ASC
 ")->fetchAll();
 
-// Kamar tersedia siap disewakan (Mission Objective 6a)
 $kamarTersedia = $pdo->query("
     SELECT k.nomor_kamar, k.tipe_kamar, k.harga_bulanan
     FROM kamar k
@@ -71,7 +68,6 @@ foreach ($fasilitasTersediaRows as $fr) {
     $fasilitasTersediaByKamar[trim($fr['nomor_kamar'])][] = $fr;
 }
 
-// Laporan kerusakan yang sedang berjalan
 $kerusakanAktif = $pdo->query("
     SELECT
         lk.id_laporan,
@@ -91,7 +87,7 @@ $kerusakanAktif = $pdo->query("
     ORDER BY lk.tgl_lapor DESC
 ")->fetchAll();
 
-$pageTitle = 'Beranda Operasional';
+$pageTitle = 'Beranda';
 $activeNav = 'home';
 $basePath = '';
 require __DIR__ . '/layout/header.php';
@@ -101,17 +97,12 @@ require __DIR__ . '/layout/header.php';
   <div>
     <h1 class="page-title">Beranda</h1>
   </div>
-  <div class="head-actions">
-    <a class="btn btn-primary" href="sewa/create.php">Buat Kontrak Sewa</a>
-    <a class="btn btn-secondary" href="tagihan/create.php">Terbitkan Tagihan</a>
-  </div>
 </div>
 
 <section class="summary-strip" aria-label="Ringkasan data kos">
   <div class="metric-box">
     <div class="metric-label">Kamar Terisi</div>
     <div class="metric-value"><?= (int) $kamarStats['terisi'] ?> / <?= (int) $kamarStats['total'] ?></div>
-    <div class="metric-note"><?= (int) $kamarStats['tersedia'] ?> tersedia, <?= (int) $kamarStats['perbaikan'] ?> perbaikan</div>
   </div>
   <div class="metric-box">
     <div class="metric-label">Kontrak Aktif</div>
@@ -120,7 +111,6 @@ require __DIR__ . '/layout/header.php';
   <div class="metric-box">
     <div class="metric-label">Tagihan Belum Lunas</div>
     <div class="metric-value"><?= (int) $tagihanSummary['belum_lunas'] ?></div>
-    <div class="metric-note"><?= $verifPending ?> menunggu verifikasi</div>
   </div>
   <div class="metric-box">
     <div class="metric-label">Pendapatan Terverifikasi</div>
@@ -135,7 +125,7 @@ require __DIR__ . '/layout/header.php';
   </div>
   <?php if (!$tagihanPrioritas): ?>
     <div class="empty-state">
-      <p>Seluruh tagihan sewa saat ini sudah berstatus Lunas. Terbitkan tagihan periode baru saat memasuki bulan berikutnya.</p>
+      <p>Seluruh tagihan sewa saat ini sudah berstatus Lunas.</p>
       <a class="btn btn-primary btn-sm" href="tagihan/create.php">Terbitkan Tagihan Baru</a>
     </div>
   <?php else: ?>
@@ -167,7 +157,7 @@ require __DIR__ . '/layout/header.php';
               <td class="num"><?= rupiah($row['total_terverifikasi']) ?></td>
               <td class="num">
                 <?php if ((int) $row['menunggu_verif'] > 0): ?>
-                  <span class="badge badge-warn"><?= (int) $row['menunggu_verif'] ?></span>
+                  <span class="badge"><?= (int) $row['menunggu_verif'] ?></span>
                 <?php else: ?>
                   0
                 <?php endif; ?>
@@ -197,7 +187,7 @@ require __DIR__ . '/layout/header.php';
   </div>
   <?php if (!$kamarTersedia): ?>
     <div class="empty-state">
-      <p>Belum ada kamar berstatus Tersedia saat ini. Periksa status kamar yang selesai kontrak atau selesai perbaikan.</p>
+      <p>Belum ada kamar berstatus Tersedia saat ini.</p>
       <a class="btn btn-secondary btn-sm" href="kamar/index.php">Periksa Daftar Kamar</a>
     </div>
   <?php else: ?>
@@ -253,7 +243,7 @@ require __DIR__ . '/layout/header.php';
   </div>
   <?php if (!$kerusakanAktif): ?>
     <div class="empty-state">
-      <p>Tidak ada laporan kerusakan yang masih terbuka. Semua fasilitas kamar dalam kondisi terkendali.</p>
+      <p>Tidak ada laporan kerusakan yang masih terbuka.</p>
     </div>
   <?php else: ?>
     <div class="table-wrap">

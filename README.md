@@ -15,9 +15,9 @@ Aplikasi web CRUD berbasis PHP Native dan PostgreSQL untuk mengelola operasional
 
 ## Instalasi & Menjalankan Aplikasi
 
-### 1. Siapkan Basis Data PostgreSQL
+### 1. Siapkan PostgreSQL
 
-Buat database baru lalu impor skema dan data dari `database/sim_kos.sql`
+Buat database baru lalu impor `database/sim_kos.sql`
 ```bash
 createdb -U postgres proyek
 psql -U postgres -d proyek -f database/sim_kos.sql

@@ -123,7 +123,6 @@ require __DIR__ . '/../layout/header.php';
 <div class="page-head">
   <div>
     <h1 class="page-title">Edit Penyewa <?= h($id) ?></h1>
-    <p class="page-desc">Perbarui data profil dan identitas penyewa.</p>
   </div>
   <div class="head-actions">
     <a class="btn btn-secondary" href="index.php">Kembali ke Daftar Penyewa</a>

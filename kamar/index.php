@@ -38,7 +38,7 @@ foreach ($fasilitasRows as $fr) {
     $fasilitasByKamar[trim($fr['nomor_kamar'])][] = $fr;
 }
 
-$pageTitle = 'Daftar Kamar & Fasilitas';
+$pageTitle = 'Daftar Kamar';
 $activeNav = 'kamar';
 $basePath = '../';
 require __DIR__ . '/../layout/header.php';
@@ -46,10 +46,9 @@ require __DIR__ . '/../layout/header.php';
 
 <div class="page-head">
   <div>
-    <h1 class="page-title">Kamar &amp; Fasilitas</h1>
+    <h1 class="page-title">Kamar</h1>
   </div>
   <div class="head-actions">
-    <a class="btn btn-secondary" href="fasilitas.php">Master Fasilitas</a>
     <a class="btn btn-primary" href="create.php">Tambah Kamar</a>
   </div>
 </div>
@@ -63,7 +62,6 @@ require __DIR__ . '/../layout/header.php';
       </a>
     <?php endforeach; ?>
   </div>
-  <span class="muted">Menampilkan <?= count($kamarList) ?> kamar</span>
 </div>
 
 <section class="panel">
@@ -117,7 +115,7 @@ require __DIR__ . '/../layout/header.php';
               </td>
               <td class="col-actions">
                 <div class="action-group">
-                  <a class="btn btn-secondary btn-sm" href="edit.php?id=<?= urlencode($no) ?>">Edit &amp; Fasilitas</a>
+                  <a class="btn btn-secondary btn-sm" href="edit.php?id=<?= urlencode($no) ?>">Edit</a>
                   <form class="inline-form" method="post" action="delete.php" data-confirm="Hapus kamar <?= h($no) ?>? Data fasilitas kamar ini akan ikut terhapus.">
                     <?= csrf_field() ?>
                     <input type="hidden" name="nomor_kamar" value="<?= h($no) ?>">

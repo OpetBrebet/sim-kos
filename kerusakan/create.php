@@ -17,10 +17,13 @@ $prevOptions = $pdo->query('
     ORDER BY id_laporan DESC
 ')->fetchAll();
 
+$allowedKondisi = ['Rusak Ringan', 'Rusak Berat', 'Baik'];
+
 $error = null;
 $form = [
     'id_penyewa' => '',
     'kamar_fasilitas' => '',
+    'kondisi_fasilitas' => 'Rusak Ringan',
     'id_laporan_sebelumnya' => '',
     'tgl_lapor' => date('Y-m-d'),
     'deskripsi_kerusakan' => '',
@@ -41,10 +44,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($form['id_penyewa'] === '' || $nomorKamar === '' || $idFasilitas === '') {
             $error = 'Pelapor dan fasilitas kamar wajib dipilih.';
+        } elseif (!in_array($form['kondisi_fasilitas'], $allowedKondisi, true)) {
+            $error = 'Kondisi fasilitas tidak valid.';
         } elseif ($form['tgl_lapor'] === '' || $form['deskripsi_kerusakan'] === '') {
             $error = 'Tanggal lapor dan deskripsi kerusakan wajib diisi.';
         } else {
             try {
+                $pdo->beginTransaction();
                 $newId = next_code($pdo, 'laporan_kerusakan', 'id_laporan', 'L', 3);
                 $stmt = $pdo->prepare('
                     INSERT INTO laporan_kerusakan
@@ -62,9 +68,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ':desc' => $form['deskripsi_kerusakan'],
                     ':status' => $form['status_laporan'],
                 ]);
+
+                $updKondisi = $pdo->prepare('
+                    UPDATE detail_fasilitas_kamar
+                    SET kondisi = :kondisi
+                    WHERE nomor_kamar = :kamar AND id_fasilitas = :fas
+                ');
+                $updKondisi->execute([
+                    ':kondisi' => $form['kondisi_fasilitas'],
+                    ':kamar' => $nomorKamar,
+                    ':fas' => $idFasilitas,
+                ]);
+
+                $pdo->commit();
                 flash_set('success', 'Laporan kerusakan ' . $newId . ' berhasil dicatat.');
                 redirect_to('edit.php?id=' . urlencode($newId));
             } catch (PDOException $e) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
                 $error = pg_friendly_error($e);
             }
         }
@@ -135,7 +157,16 @@ require __DIR__ . '/../layout/header.php';
           </select>
         </div>
 
-        <div class="field field-full">
+        <div class="field">
+          <label for="kondisi_fasilitas">Kondisi Fasilitas <span class="req">*</span></label>
+          <select id="kondisi_fasilitas" name="kondisi_fasilitas" required>
+            <?php foreach ($allowedKondisi as $kd): ?>
+              <option value="<?= h($kd) ?>"<?= $form['kondisi_fasilitas'] === $kd ? ' selected' : '' ?>><?= h($kd) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+
+        <div class="field">
           <label for="id_laporan_sebelumnya">Laporan Terkait Sebelumnya (Opsional)</label>
           <select id="id_laporan_sebelumnya" name="id_laporan_sebelumnya">
             <option value="">-- Tidak ada (laporan baru) --</option>

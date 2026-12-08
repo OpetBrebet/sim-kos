@@ -77,8 +77,7 @@ require __DIR__ . '/../layout/header.php';
 
 <div class="page-head">
   <div>
-    <h1 class="page-title">Edit Tagihan <?= h($idSewa) ?> | <?= h($periode) ?></h1>
-    <p class="page-desc">Penyewa: <strong><?= h($tagihan['nama_lengkap']) ?></strong> (Kamar <?= h(trim($tagihan['nomor_kamar'])) ?>).</p>
+    <h1 class="page-title">Edit Tagihan <?= h($idSewa) ?> (<?= h($periode) ?>)</h1>
   </div>
   <div class="head-actions">
     <a class="btn btn-secondary" href="bayar.php?id_sewa=<?= urlencode($idSewa) ?>&amp;periode=<?= urlencode($periode) ?>">Kelola Pembayaran</a>
@@ -98,6 +97,11 @@ require __DIR__ . '/../layout/header.php';
       <input type="hidden" name="periode_tagihan" value="<?= h($periode) ?>">
 
       <div class="form-grid">
+        <div class="field">
+          <label for="penyewa_ro">Penyewa</label>
+          <input id="penyewa_ro" type="text" value="<?= h($tagihan['nama_lengkap']) ?> (Kamar <?= h(trim($tagihan['nomor_kamar'])) ?>)" readonly>
+        </div>
+
         <div class="field">
           <label for="id_sewa_ro">ID Sewa</label>
           <input id="id_sewa_ro" type="text" value="<?= h($idSewa) ?>" readonly>

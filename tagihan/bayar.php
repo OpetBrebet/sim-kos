@@ -157,11 +157,7 @@ require __DIR__ . '/../layout/header.php';
 
 <div class="page-head">
   <div>
-    <h1 class="page-title">Pembayaran &amp; Verifikasi | <?= h($idSewa) ?> (<?= h($periode) ?>)</h1>
-    <p class="page-desc">
-      Penyewa: <strong><?= h($tagihan['nama_lengkap']) ?></strong> (Kamar <?= h(trim($tagihan['nomor_kamar'])) ?>, HP: <?= h($tagihan['no_hp']) ?>).
-      Status tagihan akan diperbarui otomatis setelah pembayaran diverifikasi.
-    </p>
+    <h1 class="page-title">Pembayaran <?= h($idSewa) ?> (<?= h($periode) ?>)</h1>
   </div>
   <div class="head-actions">
     <a class="btn btn-secondary" href="index.php">Kembali ke Daftar Tagihan</a>
@@ -174,6 +170,11 @@ require __DIR__ . '/../layout/header.php';
 
 <section class="summary-strip" aria-label="Ringkasan tagihan">
   <div class="metric-box">
+    <div class="metric-label">Penyewa</div>
+    <div class="metric-value"><?= h($tagihan['nama_lengkap']) ?></div>
+    <div class="metric-note">Kamar <?= h(trim($tagihan['nomor_kamar'])) ?>, <?= h($tagihan['no_hp']) ?></div>
+  </div>
+  <div class="metric-box">
     <div class="metric-label">Jumlah Tagihan</div>
     <div class="metric-value"><?= rupiah($tagihan['jumlah_tagihan']) ?></div>
     <div class="metric-note">Jatuh tempo: <?= tgl_id($tagihan['tgl_jatuh_tempo']) ?></div>
@@ -181,13 +182,12 @@ require __DIR__ . '/../layout/header.php';
   <div class="metric-box">
     <div class="metric-label">Total Terverifikasi</div>
     <div class="metric-value"><?= rupiah($totalTerverifikasi) ?></div>
-    <div class="metric-note"><?= count($payments) ?> riwayat transaksi pembayaran</div>
   </div>
   <div class="metric-box">
     <div class="metric-label">Sisa Tagihan</div>
     <div class="metric-value"><?= rupiah($sisaTagihan) ?></div>
     <div class="metric-note">
-      Status: <span class="badge <?= status_badge_class($tagihan['status_tagihan']) ?>"><?= h($tagihan['status_tagihan']) ?></span>
+      <span class="badge <?= status_badge_class($tagihan['status_tagihan']) ?>"><?= h($tagihan['status_tagihan']) ?></span>
     </div>
   </div>
 </section>

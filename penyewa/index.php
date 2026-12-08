@@ -66,7 +66,7 @@ require __DIR__ . '/../layout/header.php';
     <?php if ($jenisFilter !== ''): ?>
       <input type="hidden" name="jenis" value="<?= h($jenisFilter) ?>">
     <?php endif; ?>
-    <input type="search" name="q" value="<?= h($q) ?>" placeholder="Cari nama, NIM, NIK, instansi..." aria-label="Cari penyewa">
+    <input type="search" name="q" value="<?= h($q) ?>" aria-label="Cari penyewa">
     <button type="submit" class="btn btn-secondary btn-sm">Cari</button>
     <?php if ($q !== ''): ?>
       <a class="btn btn-secondary btn-sm" href="index.php<?= $jenisFilter !== '' ? '?jenis=' . urlencode($jenisFilter) : '' ?>">Reset</a>
@@ -107,7 +107,7 @@ require __DIR__ . '/../layout/header.php';
               <td><?= $p['email'] ? h($p['email']) : '-' ?></td>
               <td class="num"><?= $p['kontak_darurat'] ? h($p['kontak_darurat']) : '-' ?></td>
               <td>
-                <span class="badge <?= $p['jenis_penyewa'] === 'Mahasiswa' ? 'badge-info' : 'badge-ok' ?>">
+                <span class="badge badge-neutral">
                   <?= h($p['jenis_penyewa']) ?>
                 </span>
               </td>
